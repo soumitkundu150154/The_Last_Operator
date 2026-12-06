@@ -87,7 +87,8 @@ class Settings(BaseSettings):
         else:
             default_db = f"sqlite:///{(BACKEND_ROOT / 'the_last_operator.db').as_posix()}"
             default_gen = BACKEND_ROOT / "generated"
-            default_ds = PROJECT_ROOT / "dataset"
+            base_data = PROJECT_ROOT if (PROJECT_ROOT / "backend").is_dir() else BACKEND_ROOT
+            default_ds = base_data / "dataset"
             default_exp = default_ds
 
         self.database_url = _resolve_sqlite_url(self.database_url or default_db)

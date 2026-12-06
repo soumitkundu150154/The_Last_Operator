@@ -1,0 +1,42 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Version control and IDE metadata
+.git
+.gitignore
+.vscode
+.idea
+
+# Python environments and caches
+.venv
+**/.venv
+venv
+**/__pycache__
+*.py[cod]
+*$py.class
+.pytest_cache
+**/.pytest_cache
+
+# Frontend sources, dependencies, and build artifacts
+frontend
+**/node_modules
+dist
+**/dist
+
+# Local SQLite databases, backups, and local runtime artifacts
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+backend/generated
+dataset
+
+# Logs and temporary files
+*.log
+tmp
+temp

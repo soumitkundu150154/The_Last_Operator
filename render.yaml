@@ -1,18 +1,15 @@
 services:
   - type: web
     name: the-last-operator-api
-    runtime: python
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: starter
-    buildCommand: pip install -r backend/requirements.txt
-    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/health
     disk:
       name: the-last-operator-data
       mountPath: /var/data
       sizeGB: 5
     envVars:
-      - key: PYTHON_VERSION
-        value: 3.12.10
       - key: APP_ENV
         value: production
       - key: DATA_DIR
