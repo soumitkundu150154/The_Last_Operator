@@ -249,6 +249,7 @@ def _draw_gear_shape(
     wear_pct: float,
     chipped_indices: List[int],
     rng: random.Random,
+    angle_offset: float = 0.0,
 ) -> None:
     cx, cy = center
     pts: List[Tuple[int, int]] = []
@@ -256,7 +257,7 @@ def _draw_gear_shape(
     wear_factor = min(0.85, wear_pct / 100.0)
 
     for i in range(num_teeth):
-        a0 = i * tooth_step
+        a0 = i * tooth_step + angle_offset
         a1 = a0 + tooth_step * 0.22
         a2 = a0 + tooth_step * 0.30
         a3 = a0 + tooth_step * 0.68
@@ -308,7 +309,7 @@ def _draw_gear_shape(
 
     # Highlight chipped teeth with amber/red callout circles
     for idx in chipped_indices:
-        ang = (idx + 0.48) * tooth_step
+        ang = (idx + 0.48) * tooth_step + angle_offset
         hx = int(cx + (outer_r - 4) * math.cos(ang))
         hy = int(cy + (outer_r - 4) * math.sin(ang))
         cv2.circle(img, (hx, hy), 18, RED[::-1], 2, cv2.LINE_AA)
@@ -328,8 +329,9 @@ def _render_gear_inspection_png(
     wear = component_metrics["tooth_wear_pct"]
     chipped_count = component_metrics["chipped_teeth_count"]
     chipped_indices = rng.sample(range(teeth), min(chipped_count, teeth)) if chipped_count > 0 else []
+    angle_offset = rng.uniform(-0.35, 0.35)
 
-    _draw_gear_shape(canvas, (265, 275), 165, 134, 42, teeth, wear, chipped_indices, rng)
+    _draw_gear_shape(canvas, (265, 275), 165, 134, 42, teeth, wear, chipped_indices, rng, angle_offset=angle_offset)
 
     pil_img = Image.fromarray(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(pil_img)
@@ -388,11 +390,12 @@ def _render_gear_comparison_png(
     wear = component_metrics["tooth_wear_pct"]
     chipped_count = component_metrics["chipped_teeth_count"]
     chipped_indices = rng.sample(range(teeth), min(chipped_count, teeth)) if chipped_count > 0 else []
+    angle_offset = rng.uniform(-0.35, 0.35)
 
     # Left: healthy reference
     _draw_gear_shape(canvas, (225, 255), 140, 114, 34, teeth, 2.0, [], random.Random(101))
     # Right: inspected specimen
-    _draw_gear_shape(canvas, (655, 255), 140, 114, 34, teeth, wear, chipped_indices, rng)
+    _draw_gear_shape(canvas, (655, 255), 140, 114, 34, teeth, wear, chipped_indices, rng, angle_offset=angle_offset)
 
     pil_img = Image.fromarray(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(pil_img)

@@ -26,6 +26,7 @@ export const EvaluationPage: React.FC<{ onEvaluated: () => void }> = ({ onEvalua
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [zoomedEvidence, setZoomedEvidence] = useState<VisualEvidence | null>(null);
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'failures' | 'false_positives' | 'inference' | 'manual'>('all');
 
   const loadAll = async () => {
     setLoadingInitial(true);
@@ -431,14 +432,48 @@ export const EvaluationPage: React.FC<{ onEvaluated: () => void }> = ({ onEvalua
             </div>
           )}
 
-          {/* Evaluation History Table */}
+          {/* Evaluation History Table with Failure Analysis Filters */}
           <div className="bg-graphite-900 border border-graphite-700 rounded p-4">
-            <div className="text-xs font-mono uppercase tracking-wider text-graphite-300 mb-3">
-              Submitted Evaluations ({evalData?.results.length ?? 0})
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="text-xs font-mono uppercase tracking-wider text-graphite-300">
+                Failure Analysis & Evaluation History ({evalData?.results.length ?? 0})
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ['all', 'All'],
+                    ['failures', 'Failures'],
+                    ['false_positives', 'False Positives'],
+                    ['inference', 'AI Model'],
+                    ['manual', 'Manual'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setHistoryFilter(key)}
+                    className={`px-2.5 py-1 text-[11px] font-mono rounded border ${
+                      historyFilter === key
+                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+                        : 'bg-graphite-850 border-graphite-700 text-graphite-400 hover:text-graphite-200'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             {evalData && evalData.results.length > 0 ? (
               <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
-                {evalData.results.map((r) => (
+                {evalData.results
+                  .filter((r) => {
+                    if (historyFilter === 'failures') return !r.is_correct;
+                    if (historyFilter === 'false_positives') return r.false_positive;
+                    if (historyFilter === 'inference') return r.submission_source === 'model_inference';
+                    if (historyFilter === 'manual') return (r.submission_source || 'manual') === 'manual';
+                    return true;
+                  })
+                  .map((r) => (
                   <div
                     key={r.id}
                     className="p-3.5 bg-graphite-850 border border-graphite-700 rounded space-y-2"
@@ -448,6 +483,10 @@ export const EvaluationPage: React.FC<{ onEvaluated: () => void }> = ({ onEvalua
                         <span className="font-mono text-xs text-amber-400 font-semibold">
                           {r.model_name}
                         </span>
+                        <StatusBadge
+                          label={r.submission_source === 'model_inference' ? 'AI MODEL' : 'MANUAL'}
+                          tone={r.submission_source === 'model_inference' ? 'amber' : 'neutral'}
+                        />
                         <StatusBadge
                           label={r.is_correct ? 'PASS' : 'FAIL'}
                           tone={r.is_correct ? 'green' : 'red'}

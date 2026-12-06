@@ -105,6 +105,8 @@ class ScenarioSchema(BaseModel):
     ground_truth: Dict[str, Any]
     validation_status: str
     validation_errors: List[str] = Field(default_factory=list)
+    dataset_version: str = "1.1.0"
+    split: str = "train"
     created_at: datetime
     evidences: List[VisualEvidenceSchema] = Field(default_factory=list)
     tasks: List[ReasoningTaskSchema] = Field(default_factory=list)
@@ -124,6 +126,8 @@ class ScenarioSummarySchema(BaseModel):
     is_healthy: bool
     difficulty: str
     validation_status: str
+    dataset_version: str = "1.1.0"
+    split: str = "train"
     evidence_count: int
     task_count: int
     thumbnail_url: Optional[str] = None
@@ -183,6 +187,8 @@ class EvaluationResultSchema(BaseModel):
     scenario_id: str
     task_id: str
     task_type: str
+    submission_source: str = "manual"
+    run_id: Optional[str] = None
     submitted_response: str
     is_correct: bool
     score: float
@@ -226,6 +232,8 @@ class DashboardStatsSchema(BaseModel):
     total_evaluations: int
     healthy_count: int
     faulty_count: int
+    configured_models_count: int = 0
+    completed_runs_count: int = 0
     dataset_health_pct: float
     domain_distribution: List[Dict[str, Any]]
     fault_distribution: List[Dict[str, Any]]
@@ -241,3 +249,103 @@ class HealthResponse(BaseModel):
     generated_dir_ready: bool
     dataset_dir_ready: bool
     scenario_count: int
+
+
+class ProviderStatusSchema(BaseModel):
+    provider: str
+    display_name: str
+    configured: bool
+    configuration_status: str
+    default_model: str
+    env_var: str
+    models_count: int
+
+
+class AvailableModelSchema(BaseModel):
+    provider: str
+    model_name: str
+    display_name: str
+    model_version: str
+    input_capabilities: List[str]
+    configuration_status: str
+    notes: str = ""
+
+
+class ModelConfigureRequest(BaseModel):
+    provider: str = "gemini"
+    model_name: str = "gemini-4-hydrogen"
+
+
+class ModelConfigSchema(BaseModel):
+    id: str
+    provider: str
+    model_name: str
+    model_version: str
+    input_capabilities: List[str]
+    configuration_status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class InferenceRunRequest(BaseModel):
+    scenario_id: str
+    task_id: str
+    provider: str = "gemini"
+    model_name: str = "gemini-4-hydrogen"
+    auto_evaluate: bool = True
+
+
+class InferenceBatchRequest(BaseModel):
+    provider: str = "gemini"
+    model_name: str = "gemini-4-hydrogen"
+    scenario_ids: Optional[List[str]] = None
+    limit: int = Field(default=5, ge=1, le=30)
+    task_type: Optional[str] = None
+    auto_evaluate: bool = True
+
+
+class ModelResponseSchema(BaseModel):
+    id: str
+    run_id: str
+    raw_response: str
+    parsed_response_json: Dict[str, Any] = Field(default_factory=dict)
+    token_usage: Dict[str, Any] = Field(default_factory=dict)
+    response_timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ModelRunSchema(BaseModel):
+    id: str
+    scenario_id: str
+    task_id: str
+    model_config_id: Optional[str] = None
+    provider: str
+    model_name: str
+    execution_status: str
+    started_at: datetime
+    completed_at: Optional[datetime] = None
+    latency_ms: Optional[float] = None
+    error_message: Optional[str] = None
+    response: Optional[ModelResponseSchema] = None
+
+    class Config:
+        from_attributes = True
+
+
+class InferenceRunResultSchema(BaseModel):
+    run: ModelRunSchema
+    response: Optional[ModelResponseSchema] = None
+    evaluation: Optional[EvaluationResultSchema] = None
+
+
+class InferenceBatchResultSchema(BaseModel):
+    provider: str
+    model_name: str
+    requested_count: int
+    completed_count: int
+    failed_count: int
+    results: List[InferenceRunResultSchema]

@@ -6,6 +6,7 @@ import {
   Database,
   Download,
   Factory,
+  FlaskConical,
   Menu,
   Settings,
   ShieldCheck,
@@ -17,6 +18,7 @@ export type NavSection =
   | 'overview'
   | 'generator'
   | 'explorer'
+  | 'modellab'
   | 'evaluation'
   | 'validation'
   | 'export'
@@ -33,6 +35,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'overview', label: 'Overview', icon: Activity },
   { id: 'generator', label: 'Scenario Generator', icon: Factory },
   { id: 'explorer', label: 'Dataset Explorer', icon: Database },
+  { id: 'modellab', label: 'Model Lab', icon: FlaskConical },
   { id: 'evaluation', label: 'Model Evaluation', icon: Cpu },
   { id: 'validation', label: 'Validation Center', icon: ShieldCheck },
   { id: 'export', label: 'Export Dataset', icon: Download },

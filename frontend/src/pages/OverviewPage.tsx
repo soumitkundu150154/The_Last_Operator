@@ -126,7 +126,7 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
             <span className="text-sm text-graphite-400 font-normal">tasks</span>
           </div>
           <div className="mt-1 text-xs text-graphite-400 font-mono">
-            {s?.total_visuals ?? 0} visuals / {s?.total_evaluations ?? 0} evals
+            {s?.total_visuals ?? 0} visuals / {s?.total_evaluations ?? 0} evals / {s?.completed_runs_count ?? 0} AI runs ({s?.configured_models_count ?? 0} models ready)
           </div>
         </div>
       </div>

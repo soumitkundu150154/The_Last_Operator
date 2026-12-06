@@ -344,6 +344,8 @@ def _score_evidence_matching(
 def evaluate_submission(
     db: Session,
     payload: EvaluationSubmitRequest,
+    submission_source: str = "manual",
+    run_id: Optional[str] = None,
 ) -> ModelEvaluationRecord:
     """Evaluate a real model response deterministically against task ground truth."""
     scenario = db.query(ScenarioRecord).filter(ScenarioRecord.id == payload.scenario_id).first()
@@ -532,6 +534,8 @@ def evaluate_submission(
         scenario_id=scenario.id,
         task_id=task.id,
         task_type=task_type,
+        submission_source=submission_source,
+        run_id=run_id,
         submitted_response=payload.submitted_response,
         is_correct=is_correct,
         score=round(score, 4),
@@ -601,6 +605,8 @@ def compute_evaluation_metrics(
             {
                 "model_name": m,
                 "evaluations": len(m_recs),
+                "manual_count": sum(1 for r in m_recs if getattr(r, "submission_source", "manual") == "manual"),
+                "inference_count": sum(1 for r in m_recs if getattr(r, "submission_source", "manual") == "model_inference"),
                 "accuracy_pct": round(sum(1 for r in m_recs if r.is_correct) / len(m_recs) * 100.0, 2),
                 "overall_score_pct": round(sum(r.score for r in m_recs) / len(m_recs) * 100.0, 2),
                 "evidence_grounding_pct": round(

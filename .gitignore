@@ -1,3 +1,15 @@
 .venv
-
 node_modules
+.env
+
+.env.*
+*.db
+__pycache__/
+dist/
+.env
+*.db
+__pycache__/
+dist/
+
+
+!.env.example

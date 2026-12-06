@@ -44,6 +44,8 @@ export interface ScenarioSummary {
   is_healthy: boolean;
   difficulty: DifficultyType;
   validation_status: ValidationStatus;
+  dataset_version?: string;
+  split?: string;
   evidence_count: number;
   task_count: number;
   thumbnail_url: string | null;
@@ -95,6 +97,8 @@ export interface ScenarioDetail {
   };
   validation_status: ValidationStatus;
   validation_errors: string[];
+  dataset_version?: string;
+  split?: string;
   created_at: string;
   evidences: VisualEvidence[];
   tasks: ReasoningTask[];
@@ -110,6 +114,8 @@ export interface DashboardStats {
   total_evaluations: number;
   healthy_count: number;
   faulty_count: number;
+  configured_models_count?: number;
+  completed_runs_count?: number;
   dataset_health_pct: number;
   domain_distribution: { name: string; key: string; count: number }[];
   fault_distribution: { name: string; key: string; count: number }[];
@@ -168,6 +174,8 @@ export interface EvaluationResult {
   scenario_id: string;
   task_id: string;
   task_type: string;
+  submission_source?: string;
+  run_id?: string | null;
   submitted_response: string;
   is_correct: boolean;
   score: number;
@@ -193,6 +201,8 @@ export interface EvaluationMetrics {
   per_model_breakdown: {
     model_name: string;
     evaluations: number;
+    manual_count?: number;
+    inference_count?: number;
     accuracy_pct: number;
     overall_score_pct: number;
     evidence_grounding_pct: number;
@@ -213,4 +223,63 @@ export interface HealthStatus {
   generated_dir_ready: boolean;
   dataset_dir_ready: boolean;
   scenario_count: number;
+}
+
+export interface ProviderStatus {
+  provider: string;
+  display_name: string;
+  configured: boolean;
+  configuration_status: string;
+  default_model: string;
+  env_var: string;
+  models_count: number;
+}
+
+export interface AvailableModel {
+  provider: string;
+  model_name: string;
+  display_name: string;
+  model_version: string;
+  input_capabilities: string[];
+  configuration_status: string;
+  notes: string;
+}
+
+export interface ModelResponseData {
+  id: string;
+  run_id: string;
+  raw_response: string;
+  parsed_response_json: Record<string, unknown>;
+  token_usage: Record<string, unknown>;
+  response_timestamp: string;
+}
+
+export interface ModelRun {
+  id: string;
+  scenario_id: string;
+  task_id: string;
+  model_config_id: string | null;
+  provider: string;
+  model_name: string;
+  execution_status: string;
+  started_at: string;
+  completed_at: string | null;
+  latency_ms: number | null;
+  error_message: string | null;
+  response: ModelResponseData | null;
+}
+
+export interface InferenceRunResult {
+  run: ModelRun;
+  response: ModelResponseData | null;
+  evaluation: EvaluationResult | null;
+}
+
+export interface InferenceBatchResult {
+  provider: string;
+  model_name: string;
+  requested_count: number;
+  completed_count: number;
+  failed_count: number;
+  results: InferenceRunResult[];
 }

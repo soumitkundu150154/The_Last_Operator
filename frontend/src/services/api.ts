@@ -1,10 +1,15 @@
 import type {
+  AvailableModel,
   DashboardStats,
   EvaluationListResponse,
   EvaluationResult,
   GenerateScenarioPayload,
   GenerateScenarioResponse,
   HealthStatus,
+  InferenceBatchResult,
+  InferenceRunResult,
+  ModelRun,
+  ProviderStatus,
   ReasoningTask,
   ScenarioDetail,
   ScenarioSummary,
@@ -52,6 +57,7 @@ export const api = {
     fault_type?: string;
     difficulty?: string;
     validation_status?: string;
+    split?: string;
   }) => {
     const qs = new URLSearchParams();
     if (params?.search) qs.set('search', params.search);
@@ -59,6 +65,7 @@ export const api = {
     if (params?.fault_type) qs.set('fault_type', params.fault_type);
     if (params?.difficulty) qs.set('difficulty', params.difficulty);
     if (params?.validation_status) qs.set('validation_status', params.validation_status);
+    if (params?.split) qs.set('split', params.split);
     const suffix = qs.toString() ? `?${qs.toString()}` : '';
     return request<ScenarioSummary[]>(`/scenarios${suffix}`);
   },
@@ -99,6 +106,46 @@ export const api = {
 
   getExportPackageUrl: (onlyValid = true) =>
     `${API_BASE}/export/package?only_valid=${onlyValid}`,
+
+  getExportImagesUrl: (onlyValid = true) =>
+    `${API_BASE}/export/images?only_valid=${onlyValid}`,
+
+  getExportEvaluationsUrl: () => `${API_BASE}/export/evaluations`,
+
+  getProviders: () => request<ProviderStatus[]>('/models/providers'),
+
+  getAvailableModels: (provider?: string) => {
+    const suffix = provider ? `?provider=${encodeURIComponent(provider)}` : '';
+    return request<AvailableModel[]>(`/models/available${suffix}`);
+  },
+
+  runInference: (payload: {
+    scenario_id: string;
+    task_id: string;
+    provider?: string;
+    model_name: string;
+    auto_evaluate?: boolean;
+  }) =>
+    request<InferenceRunResult>('/inference/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  runInferenceBatch: (payload: {
+    provider?: string;
+    model_name: string;
+    scenario_ids?: string[];
+    limit: number;
+    task_type?: string | null;
+    auto_evaluate?: boolean;
+  }) =>
+    request<InferenceBatchResult>('/inference/batch', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getInferenceRuns: (limit = 50) =>
+    request<ModelRun[]>(`/inference/runs?limit=${limit}`),
 };
 
 export function resolveAssetUrl(relativeUrl: string): string {

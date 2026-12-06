@@ -9,7 +9,7 @@ from typing import Any, Dict, List
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.models.entities import ScenarioRecord
+from app.models.entities import ModelEvaluationRecord, ScenarioRecord
 
 
 def serialize_benchmark_json(db: Session, only_valid: bool = True) -> Dict[str, Any]:
@@ -36,6 +36,8 @@ def serialize_benchmark_json(db: Session, only_valid: bool = True) -> Dict[str, 
                 "component_metrics": scn.component_metrics,
                 "difficulty": scn.difficulty,
                 "validation_status": scn.validation_status,
+                "dataset_version": getattr(scn, "dataset_version", "1.1.0"),
+                "split": getattr(scn, "split", "train"),
                 "ground_truth": scn.ground_truth,
                 "visual_evidence": [
                     {
@@ -70,7 +72,7 @@ def serialize_benchmark_json(db: Session, only_valid: bool = True) -> Dict[str, 
 
     payload = {
         "benchmark": "THE LAST OPERATOR",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "exported_at": datetime.now(timezone.utc).isoformat(),
         "only_validated_samples": only_valid,
         "scenario_count": len(items),
@@ -103,6 +105,8 @@ def serialize_benchmark_csv(db: Session, only_valid: bool = True) -> str:
             "fault_severity",
             "is_healthy",
             "difficulty",
+            "split",
+            "dataset_version",
             "validation_status",
             "pressure_bar",
             "temperature_c",
@@ -130,6 +134,8 @@ def serialize_benchmark_csv(db: Session, only_valid: bool = True) -> str:
                     scn.fault_severity,
                     scn.is_healthy,
                     scn.difficulty,
+                    getattr(scn, "split", "train"),
+                    getattr(scn, "dataset_version", "1.1.0"),
                     scn.validation_status,
                     inst.get("pressure_bar"),
                     inst.get("temperature_c"),
@@ -171,3 +177,61 @@ def build_benchmark_package_zip(db: Session, only_valid: bool = True) -> bytes:
 
     mem_zip.seek(0)
     return mem_zip.getvalue()
+
+
+def build_images_zip(db: Session, only_valid: bool = True) -> bytes:
+    """Create a ZIP archive containing only the generated PNG/SVG visual artifacts."""
+    query = db.query(ScenarioRecord)
+    if only_valid:
+        query = query.filter(ScenarioRecord.validation_status == "valid")
+    scenarios = query.order_by(ScenarioRecord.created_at.asc()).all()
+
+    mem_zip = io.BytesIO()
+    with zipfile.ZipFile(mem_zip, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for scn in scenarios:
+            for ev in scn.evidences:
+                filename = Path(ev.relative_url.lstrip("/")).name
+                disk_path = settings.generated_dir / scn.id / filename
+                if disk_path.exists():
+                    zf.write(disk_path, arcname=f"images/{scn.id}/{filename}")
+    mem_zip.seek(0)
+    return mem_zip.getvalue()
+
+
+def serialize_evaluations_json(db: Session) -> Dict[str, Any]:
+    """Export all persisted evaluation records and aggregate metrics."""
+    from app.engines.evaluation_engine import compute_evaluation_metrics
+
+    records = db.query(ModelEvaluationRecord).order_by(ModelEvaluationRecord.created_at.desc()).all()
+    scenarios = db.query(ScenarioRecord.id, ScenarioRecord.is_healthy).all()
+    healthy_map = {s.id: s.is_healthy for s in scenarios}
+    metrics = compute_evaluation_metrics(records, healthy_map)
+
+    return {
+        "benchmark": "THE LAST OPERATOR",
+        "version": "1.1.0",
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "metrics": metrics,
+        "evaluations": [
+            {
+                "id": r.id,
+                "model_name": r.model_name,
+                "submission_source": getattr(r, "submission_source", "manual"),
+                "run_id": getattr(r, "run_id", None),
+                "scenario_id": r.scenario_id,
+                "task_id": r.task_id,
+                "task_type": r.task_type,
+                "submitted_response": r.submitted_response,
+                "is_correct": r.is_correct,
+                "score": r.score,
+                "evidence_grounding_score": r.evidence_grounding_score,
+                "matched_evidence_ids": r.matched_evidence_ids,
+                "missing_evidence_ids": r.missing_evidence_ids,
+                "false_positive": r.false_positive,
+                "feedback": r.feedback,
+                "breakdown": r.breakdown,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in records
+        ],
+    }

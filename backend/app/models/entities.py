@@ -37,6 +37,8 @@ class ScenarioRecord(Base):
     ground_truth = Column(JSON, nullable=False)
     validation_status = Column(String(32), nullable=False, default="pending", index=True)
     validation_errors = Column(JSON, nullable=False, default=list)
+    dataset_version = Column(String(32), nullable=False, default="1.1.0")
+    split = Column(String(32), nullable=False, default="train", index=True)
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
     evidences = relationship(
@@ -111,6 +113,57 @@ class ValidationReportRecord(Base):
     created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
 
 
+class ModelConfigRecord(Base):
+    __tablename__ = "model_configs"
+
+    id = Column(String(64), primary_key=True, index=True)
+    provider = Column(String(64), nullable=False, index=True)
+    model_name = Column(String(128), nullable=False, index=True)
+    model_version = Column(String(64), nullable=False, default="latest")
+    input_capabilities = Column(JSON, nullable=False, default=lambda: ["text", "image"])
+    configuration_status = Column(String(32), nullable=False, default="unconfigured")
+    created_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    runs = relationship("ModelRunRecord", back_populates="model_config")
+
+
+class ModelRunRecord(Base):
+    __tablename__ = "model_runs"
+
+    id = Column(String(64), primary_key=True, index=True)
+    scenario_id = Column(String(64), ForeignKey("scenarios.id", ondelete="CASCADE"), nullable=False, index=True)
+    task_id = Column(String(80), ForeignKey("reasoning_tasks.id", ondelete="CASCADE"), nullable=False, index=True)
+    model_config_id = Column(String(64), ForeignKey("model_configs.id", ondelete="SET NULL"), nullable=True, index=True)
+    provider = Column(String(64), nullable=False)
+    model_name = Column(String(128), nullable=False)
+    execution_status = Column(String(32), nullable=False, index=True)
+    started_at = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+    latency_ms = Column(Float, nullable=True)
+    error_message = Column(Text, nullable=True)
+
+    model_config = relationship("ModelConfigRecord", back_populates="runs")
+    response = relationship(
+        "ModelResponseRecord",
+        back_populates="run",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+
+class ModelResponseRecord(Base):
+    __tablename__ = "model_responses"
+
+    id = Column(String(64), primary_key=True, index=True)
+    run_id = Column(String(64), ForeignKey("model_runs.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    raw_response = Column(Text, nullable=False)
+    parsed_response_json = Column(JSON, nullable=False, default=dict)
+    token_usage = Column(JSON, nullable=False, default=dict)
+    response_timestamp = Column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+    run = relationship("ModelRunRecord", back_populates="response")
+
+
 class ModelEvaluationRecord(Base):
     __tablename__ = "model_evaluations"
 
@@ -119,6 +172,8 @@ class ModelEvaluationRecord(Base):
     scenario_id = Column(String(64), ForeignKey("scenarios.id", ondelete="CASCADE"), nullable=False, index=True)
     task_id = Column(String(80), ForeignKey("reasoning_tasks.id", ondelete="CASCADE"), nullable=False, index=True)
     task_type = Column(String(64), nullable=False)
+    submission_source = Column(String(32), nullable=False, default="manual", index=True)
+    run_id = Column(String(64), ForeignKey("model_runs.id", ondelete="SET NULL"), nullable=True, index=True)
     submitted_response = Column(Text, nullable=False)
     is_correct = Column(Boolean, nullable=False)
     score = Column(Float, nullable=False)

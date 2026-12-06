@@ -212,23 +212,71 @@ export const ExportPage: React.FC<{ stats: DashboardStats | null }> = ({ stats }
         <div className="bg-graphite-900 border border-graphite-700 rounded p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <ImageIcon className="w-6 h-6 text-graphite-400" />
-              <StatusBadge label="NOT SUPPORTED" tone="neutral" />
+              <ImageIcon className="w-6 h-6 text-amber-400" />
+              <StatusBadge label="IMAGES ZIP" tone="amber" />
             </div>
-            <h2 className="text-base font-semibold text-graphite-200">
-              Images-Only ZIP Archive
+            <h2 className="text-base font-semibold text-graphite-100">
+              Generated Visual Evidence Archive
             </h2>
             <p className="text-xs text-graphite-400 leading-relaxed">
-              Missing backend capability: no standalone images-only ZIP endpoint exists on the backend API. Use the Complete Benchmark Bundle to download all PNG/SVG visual artifacts.
+              Download only the {stats?.total_visuals ?? 0} generated PNG and SVG visual evidence assets organized by scenario ID.
             </p>
           </div>
           <button
             type="button"
-            disabled
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-graphite-850 border border-graphite-700 rounded text-xs font-mono text-graphite-400 cursor-not-allowed"
+            disabled={downloadingKey !== null}
+            onClick={() =>
+              handleDownload(
+                'images',
+                api.getExportImagesUrl(onlyValid),
+                'the_last_operator_images.zip'
+              )
+            }
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-graphite-800 hover:bg-graphite-700 disabled:opacity-50 border border-graphite-600 rounded text-xs font-mono text-graphite-100"
           >
-            Images-Only Endpoint Unavailable
+            {downloadingKey === 'images' ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-400" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-amber-400" />
+            )}
+            {downloadingKey === 'images' ? 'Packaging Images...' : 'Download Images ZIP'}
           </button>
+        </div>
+
+        <div className="bg-graphite-900 border border-graphite-700 rounded p-5 flex flex-col justify-between space-y-4 md:col-span-2 xl:col-span-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <FileJson className="w-4 h-4 text-emerald-soft" />
+                <h2 className="text-sm font-semibold text-graphite-100">
+                  Evaluation Results &amp; Failure Analysis Report ({stats?.total_evaluations ?? 0} records)
+                </h2>
+                <StatusBadge label="EVALUATIONS JSON" tone="green" />
+              </div>
+              <p className="text-xs text-graphite-400">
+                Export all persisted manual and VLM evaluation results, aggregate accuracy metrics, and failure breakdowns.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={downloadingKey !== null}
+              onClick={() =>
+                handleDownload(
+                  'evaluations',
+                  api.getExportEvaluationsUrl(),
+                  'the_last_operator_evaluations.json'
+                )
+              }
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-graphite-800 hover:bg-graphite-700 disabled:opacity-50 border border-graphite-600 rounded text-xs font-mono text-graphite-100 shrink-0"
+            >
+              {downloadingKey === 'evaluations' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-soft" />
+              ) : (
+                <Download className="w-3.5 h-3.5 text-emerald-soft" />
+              )}
+              {downloadingKey === 'evaluations' ? 'Exporting Evals...' : 'Download Evaluations JSON'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

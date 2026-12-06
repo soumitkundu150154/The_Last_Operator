@@ -442,3 +442,130 @@ def test_config_paths_from_both_working_directories():
         check=True,
     )
     assert json.loads(res_root.stdout.strip()) == json.loads(res_backend.stdout.strip())
+
+
+def test_gemini_unconfigured_and_anti_leakage(monkeypatch, tmp_path):
+    from app import config
+    TestSessionLocal, _ = _setup_isolated_db(monkeypatch, tmp_path)
+    monkeypatch.setattr(config.settings, "gemini_api_key", "")
+
+    from app.engines.inference_engine import build_anti_leakage_prompt
+    from app.models.entities import ScenarioRecord
+
+    try:
+        with TestClient(app) as client:
+            prov = client.get("/api/v1/models/providers").json()
+            assert prov[0]["provider"] == "gemini"
+            assert prov[0]["configured"] is False
+            assert prov[0]["configuration_status"] == "unconfigured"
+
+            models = client.get("/api/v1/models/available").json()
+            assert any(m["model_name"] == "gemini-4-hydrogen" for m in models)
+            assert all(m["configuration_status"] == "unconfigured" for m in models)
+
+            db = TestSessionLocal()
+            scn = db.query(ScenarioRecord).filter(ScenarioRecord.is_healthy == False).first()
+            task = scn.tasks[0]
+            prompt = build_anti_leakage_prompt(scn, task)
+            # Prompt must NEVER leak hidden ground truth or fault answers
+            assert scn.fault_type not in prompt
+            assert f"severity: {scn.fault_severity}" not in prompt.lower()
+            assert task.expected_answer not in prompt
+            assert scn.ground_truth["summary_answer"] not in prompt
+            db.close()
+
+            # Unconfigured inference must fail cleanly and never fabricate mock output
+            run_resp = client.post(
+                "/api/v1/inference/run",
+                json={
+                    "scenario_id": scn.id,
+                    "task_id": task.id,
+                    "provider": "gemini",
+                    "model_name": "gemini-4-hydrogen",
+                    "auto_evaluate": True,
+                },
+            )
+            assert run_resp.status_code == 200
+            rdata = run_resp.json()
+            assert rdata["run"]["execution_status"] == "failed"
+            assert "GEMINI_API_KEY" in (rdata["run"]["error_message"] or "")
+            assert rdata["response"] is None
+            assert rdata["evaluation"] is None
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_inference_orchestration_svg_rasterizer_and_exports(monkeypatch, tmp_path):
+    import io
+    import zipfile
+    from app.engines.inference_engine import execute_single_inference
+    from app.engines.scenario_engine import _assign_split
+    from app.models.entities import ScenarioRecord
+    from app.providers.base import ImagePayload, InferenceResult, ModelAdapter
+
+    class _StubVisionAdapter(ModelAdapter):
+        provider_id = "gemini"
+
+        def is_configured(self) -> bool:
+            return True
+
+        def list_models(self):
+            return []
+
+        def run_multimodal_inference(self, model_name: str, prompt: str, images: list[ImagePayload]) -> InferenceResult:
+            assert len(images) >= 2
+            for im in images:
+                assert im.mime_type == "image/png"
+                assert im.data_bytes[:8] == b"\x89PNG\r\n\x1a\n"
+            return InferenceResult(
+                raw_text=self._canned_answer,
+                parsed_json={"stub": True},
+                token_usage={"input_tokens": 120, "output_tokens": 24, "total_tokens": 144},
+                latency_ms=42.5,
+                model_version=model_name,
+            )
+
+    TestSessionLocal, _ = _setup_isolated_db(monkeypatch, tmp_path)
+    try:
+        with TestClient(app) as client:
+            assert client.get("/api/v1/health").json()["scenario_count"] == 30
+
+            db = TestSessionLocal()
+            scn = db.query(ScenarioRecord).filter(ScenarioRecord.domain == "instrument_interpretation").first()
+            task = scn.tasks[0]
+            adapter = _StubVisionAdapter()
+            adapter._canned_answer = task.expected_answer
+
+            res = execute_single_inference(
+                db=db,
+                scenario_id=scn.id,
+                task_id=task.id,
+                provider="gemini",
+                model_name="gemini-4-hydrogen",
+                auto_evaluate=True,
+                adapter_override=adapter,
+            )
+            assert res["run"].execution_status == "completed"
+            assert res["response"].token_usage["total_tokens"] == 144
+            assert res["evaluation"].submission_source == "model_inference"
+            assert res["evaluation"].run_id == res["run"].id
+            assert res["evaluation"].is_correct is True
+            db.close()
+
+            # Verify split family consistency (leakage prevention)
+            assert _assign_split(5101) == _assign_split(5125)
+
+            # Verify images-only ZIP and evaluation export endpoints
+            img_zip = client.get("/api/v1/export/images")
+            assert img_zip.status_code == 200
+            with zipfile.ZipFile(io.BytesIO(img_zip.content), "r") as zf:
+                assert len(zf.namelist()) >= 90
+                assert all(name.startswith("images/") for name in zf.namelist())
+
+            eval_exp = client.get("/api/v1/export/evaluations")
+            assert eval_exp.status_code == 200
+            ej = eval_exp.json()
+            assert ej["metrics"]["total_evaluations"] == 1
+            assert ej["evaluations"][0]["submission_source"] == "model_inference"
+    finally:
+        app.dependency_overrides.clear()

@@ -4,6 +4,7 @@ import { useDashboardData } from './hooks/useBenchmarkData';
 import { OverviewPage } from './pages/OverviewPage';
 import { GeneratorPage } from './pages/GeneratorPage';
 import { ExplorerPage } from './pages/ExplorerPage';
+import { ModelLabPage } from './pages/ModelLabPage';
 import { EvaluationPage } from './pages/EvaluationPage';
 import { ValidationPage } from './pages/ValidationPage';
 import { ExportPage } from './pages/ExportPage';
@@ -56,6 +57,8 @@ export function App() {
       {activeSection === 'explorer' && (
         <ExplorerPage initialScenarioId={focusedScenarioId} />
       )}
+
+      {activeSection === 'modellab' && <ModelLabPage onInferenceComplete={refresh} />}
 
       {activeSection === 'evaluation' && <EvaluationPage onEvaluated={refresh} />}
 

@@ -6,13 +6,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
 from app.config import settings
-from app.database.session import Base, SessionLocal, engine
+from app.database.session import Base, SessionLocal, engine, ensure_schema_migrations
 from app.seed_initial import ensure_initial_benchmark
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    ensure_schema_migrations(engine)
     db = SessionLocal()
     try:
         ensure_initial_benchmark(db)

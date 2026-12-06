@@ -28,6 +28,17 @@ DOMAIN_CODE = {
 }
 
 
+def _assign_split(seed: int) -> str:
+    """Deterministically map a seed family to train/validation/test (~60/20/20) to prevent leakage."""
+    family = seed // 250
+    bucket = int.from_bytes(hashlib.sha256(str(family).encode("utf-8")).digest()[:2], "big") % 10
+    if bucket < 6:
+        return "train"
+    if bucket < 8:
+        return "validation"
+    return "test"
+
+
 def _deterministic_scenario_id(domain: str, seed: int, index: int) -> str:
     code = DOMAIN_CODE.get(domain, "GN")
     digest = hashlib.sha1(f"{domain}:{seed}:{index}".encode("utf-8")).hexdigest()[:4].upper()
@@ -162,6 +173,8 @@ def generate_scenarios(db: Session, request: GenerateScenarioRequest) -> List[Sc
             ground_truth=ground_truth,
             validation_status="pending",
             validation_errors=[],
+            dataset_version="1.1.0",
+            split=_assign_split(item_seed),
         )
         db.add(record)
 

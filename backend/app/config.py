@@ -24,7 +24,6 @@ def _resolve_sqlite_url(url: str) -> str:
     raw_target = url[len(prefix):]
     if raw_target == ":memory:":
         return url
-    # Keep already-absolute Unix (sqlite:////...) or Windows drive (sqlite:///C:/...) paths
     if raw_target.startswith("/") or (len(raw_target) >= 2 and raw_target[1] == ":"):
         return url
     resolved = _resolve_repo_path(Path(raw_target))
@@ -39,6 +38,10 @@ class Settings(BaseSettings):
     generated_dir: Path = BACKEND_ROOT / "generated"
     dataset_dir: Path = PROJECT_ROOT / "dataset"
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
+
+    # Multimodal AI Provider settings (kept server-side only; never exposed to frontend)
+    gemini_api_key: str = ""
+    gemini_default_model: str = "gemini-4-hydrogen"
 
     model_config = SettingsConfigDict(
         env_file=str(PROJECT_ROOT / ".env"),

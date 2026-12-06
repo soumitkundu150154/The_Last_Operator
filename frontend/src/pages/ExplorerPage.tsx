@@ -25,6 +25,7 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
   const [domainFilter, setDomainFilter] = useState('');
   const [difficultyFilter, setDifficultyFilter] = useState('');
   const [faultFilter, setFaultFilter] = useState('');
+  const [splitFilter, setSplitFilter] = useState('');
   const [revealTruth, setRevealTruth] = useState<boolean>(false);
   const [loadingList, setLoadingList] = useState<boolean>(true);
   const [loadingDetail, setLoadingDetail] = useState<boolean>(false);
@@ -37,6 +38,7 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
     domain?: string;
     difficulty?: string;
     fault?: string;
+    split?: string;
   }) => {
     setLoadingList(true);
     setListError(null);
@@ -44,6 +46,7 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
     const qDomain = overrides?.domain !== undefined ? overrides.domain : domainFilter;
     const qDifficulty = overrides?.difficulty !== undefined ? overrides.difficulty : difficultyFilter;
     const qFault = overrides?.fault !== undefined ? overrides.fault : faultFilter;
+    const qSplit = overrides?.split !== undefined ? overrides.split : splitFilter;
 
     try {
       const data = await api.listScenarios({
@@ -51,6 +54,7 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
         domain: qDomain || undefined,
         difficulty: qDifficulty || undefined,
         fault_type: qFault || undefined,
+        split: qSplit || undefined,
       });
       setScenarios(data);
       if (initialScenarioId && data.some((d) => d.id === initialScenarioId)) {
@@ -70,7 +74,7 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
 
   useEffect(() => {
     loadList();
-  }, [domainFilter, difficultyFilter, faultFilter]);
+  }, [domainFilter, difficultyFilter, faultFilter, splitFilter]);
 
   useEffect(() => {
     if (initialScenarioId) {
@@ -137,10 +141,11 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
     setDomainFilter('');
     setFaultFilter('');
     setDifficultyFilter('');
-    loadList({ search: '', domain: '', fault: '', difficulty: '' });
+    setSplitFilter('');
+    loadList({ search: '', domain: '', fault: '', difficulty: '', split: '' });
   };
 
-  const hasActiveFilters = Boolean(search || domainFilter || faultFilter || difficultyFilter);
+  const hasActiveFilters = Boolean(search || domainFilter || faultFilter || difficultyFilter || splitFilter);
 
   const comp = (detail?.component_metrics || {}) as Record<string, unknown>;
   const cfg = (detail?.machine_configuration || {}) as Record<string, unknown>;
@@ -235,6 +240,17 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
               <option value="easy">Easy</option>
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
+            </select>
+            <select
+              value={splitFilter}
+              onChange={(e) => setSplitFilter(e.target.value)}
+              aria-label="Filter by split"
+              className="flex-1 bg-graphite-950 border border-graphite-700 rounded px-3 py-1.5 text-sm text-graphite-100"
+            >
+              <option value="">All Splits</option>
+              <option value="train">train</option>
+              <option value="validation">validation</option>
+              <option value="test">test</option>
             </select>
             {hasActiveFilters && (
               <button
@@ -346,6 +362,8 @@ export const ExplorerPage: React.FC<ExplorerPageProps> = ({ initialScenarioId })
                         tone={detail.validation_status === 'valid' ? 'green' : 'red'}
                       />
                       <StatusBadge label={`DIFFICULTY: ${detail.difficulty}`} />
+                      <StatusBadge label={`SPLIT: ${detail.split ?? 'train'}`} />
+                      <StatusBadge label={`v${detail.dataset_version ?? '1.1.0'}`} />
                       <StatusBadge
                         label={detail.is_healthy ? 'HEALTHY BASELINE' : `SEVERITY: ${detail.fault_severity}`}
                         tone={detail.is_healthy ? 'green' : detail.fault_severity === 'critical' ? 'red' : 'amber'}
