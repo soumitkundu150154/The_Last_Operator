@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/generated:/app/generated
+      - ./dataset:/app/dataset
+      - ./backend/the_last_operator.db:/app/the_last_operator.db
+    environment:
+      - DATABASE_URL=sqlite:///./the_last_operator.db
+      - GENERATED_DIR=/app/generated
+      - DATASET_DIR=/app/dataset
+      - CORS_ORIGINS=http://localhost:5173,http://localhost:3000
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+    depends_on:
+      - backend

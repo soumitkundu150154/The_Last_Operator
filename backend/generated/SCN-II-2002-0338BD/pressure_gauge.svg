@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#0f1218" stroke="#3e4a5c" stroke-width="2"/>
+  <rect x="0" y="0" width="800" height="46" fill="#181d26"/>
+  <line x1="0" y1="46" x2="800" y2="46" stroke="#3e4a5c"/>
+  <text x="18" y="29" fill="#f59e0b" font-family="monospace" font-size="17" font-weight="bold">ANALOG &amp; DIGITAL PRESSURE GAUGE</text>
+  <text x="782" y="29" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="end">SCN-II-2002-0338BD | Rotary Screw Compressor</text>
+
+  <circle cx="270" cy="275" r="173" fill="#181d26" stroke="#3e4a5c" stroke-width="3"/>
+  <path d="M 160.40 384.60 A 155 155 0 0 1 229.88 125.28" fill="none" stroke="#ef4444" stroke-width="14" opacity="0.7"/>
+  <path d="M 229.88 125.28 A 155 155 0 0 1 379.60 165.40" fill="none" stroke="#34d399" stroke-width="14" opacity="0.85"/>
+  <path d="M 379.60 165.40 A 155 155 0 0 1 379.60 384.60" fill="none" stroke="#ef4444" stroke-width="14" opacity="0.7"/>
+  <line x1="170.3" y1="374.7" x2="159.0" y2="386.0" stroke="#94a3b8" stroke-width="2"/><text x="184.4" y="364.6" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">0</text><line x1="135.9" y1="318.6" x2="120.7" y2="323.5" stroke="#94a3b8" stroke-width="2"/><text x="154.9" y="316.4" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">2</text><line x1="130.7" y1="252.9" x2="114.9" y2="250.4" stroke="#94a3b8" stroke-width="2"/><text x="150.5" y="260.1" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">3</text><line x1="155.9" y1="192.1" x2="143.0" y2="182.7" stroke="#94a3b8" stroke-width="2"/><text x="172.1" y="207.9" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">5</text><line x1="206.0" y1="149.4" x2="198.7" y2="135.1" stroke="#94a3b8" stroke-width="2"/><text x="215.1" y="171.2" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">6</text><line x1="270.0" y1="134.0" x2="270.0" y2="118.0" stroke="#94a3b8" stroke-width="2"/><text x="270.0" y="158.0" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">8</text><line x1="334.0" y1="149.4" x2="341.3" y2="135.1" stroke="#94a3b8" stroke-width="2"/><text x="324.9" y="171.2" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">9</text><line x1="384.1" y1="192.1" x2="397.0" y2="182.7" stroke="#94a3b8" stroke-width="2"/><text x="367.9" y="207.9" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">11</text><line x1="409.3" y1="252.9" x2="425.1" y2="250.4" stroke="#94a3b8" stroke-width="2"/><text x="389.5" y="260.1" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">13</text><line x1="404.1" y1="318.6" x2="419.3" y2="323.5" stroke="#94a3b8" stroke-width="2"/><text x="385.1" y="316.4" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">14</text><line x1="369.7" y1="374.7" x2="381.0" y2="386.0" stroke="#94a3b8" stroke-width="2"/><text x="355.6" y="364.6" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">16</text>
+  <line x1="270" y1="275" x2="377.5" y2="207.4" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="270" cy="275" r="14" fill="#e2e8f0" stroke="#0f1218" stroke-width="3"/>
+  <text x="270" y="340" fill="#e2e8f0" font-family="monospace" font-size="22" font-weight="bold" text-anchor="middle">11.25 bar</text>
+  <text x="270" y="363" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">PRESSURE</text>
+
+  <rect x="485" y="88" width="285" height="360" fill="#181d26" stroke="#3e4a5c" rx="4"/>
+  <text x="505" y="122" fill="#f59e0b" font-family="monospace" font-size="15" font-weight="bold">PRESSURE SPECIFICATION</text>
+  <text x="505" y="162" fill="#ef4444" font-family="monospace" font-size="16" font-weight="bold">ABNORMAL HIGH</text>
+  <text x="505" y="210" fill="#e2e8f0" font-family="monospace" font-size="14">Measured   : 11.25 bar</text>
+  <text x="505" y="242" fill="#34d399" font-family="monospace" font-size="14">Normal Min : 7.00 bar</text>
+  <text x="505" y="274" fill="#34d399" font-family="monospace" font-size="14">Normal Max : 10.50 bar</text>
+  <text x="505" y="324" fill="#94a3b8" font-family="monospace" font-size="13">Green arc marks rated</text>
+  <text x="505" y="346" fill="#94a3b8" font-family="monospace" font-size="13">operating envelope.</text>
+
+  <rect x="0" y="490" width="800" height="30" fill="#181d26"/>
+  <line x1="0" y1="490" x2="800" y2="490" stroke="#3e4a5c"/>
+  <text x="18" y="510" fill="#94a3b8" font-family="monospace" font-size="12">THE LAST OPERATOR // SYNTHETIC BENCHMARK VISUAL EVIDENCE</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="540" viewBox="0 0 880 540">
+  <rect width="880" height="540" fill="#0f1218" stroke="#3e4a5c" stroke-width="2"/>
+  <rect x="0" y="0" width="880" height="46" fill="#181d26"/>
+  <line x1="0" y1="46" x2="880" y2="46" stroke="#3e4a5c"/>
+  <text x="18" y="29" fill="#f59e0b" font-family="monospace" font-size="17" font-weight="bold">MACHINE SYSTEM &amp; FAULT TOPOLOGY SCHEMATIC</text>
+  <text x="862" y="29" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="end">SCN-CD-1001-1001C6 | Centrifugal Process Pump</text>
+
+  <!-- Reference centerline -->
+  <line x1="65" y1="230" x2="815" y2="230" stroke="#475569" stroke-width="1.5" stroke-dasharray="8,6"/>
+
+  <!-- Drive Motor Block -->
+  <rect x="75" y="165" width="145" height="130" fill="#181d26" stroke="#64748b" stroke-width="2" rx="4"/>
+  <text x="147" y="218" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">DRIVE UNIT</text>
+  <text x="147" y="242" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">3008 RPM</text>
+  <text x="147" y="262" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">Load 75.9%</text>
+
+  <!-- Coupling & Shaft Alignment -->
+  <line x1="220" y1="230" x2="310" y2="230" stroke="#94a3b8" stroke-width="10"/>
+  <rect x="308" y="189" width="26" height="64" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+  <line x1="334" y1="212" x2="430" y2="212" stroke="#ef4444" stroke-width="10"/>
+  <text x="321" y="142" fill="#ef4444" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">COUPLING ALIGN</text>
+  <text x="321" y="158" fill="#ef4444" font-family="monospace" font-size="11" text-anchor="middle">0.965mm / 1.57deg</text>
+
+  <!-- Main Bearing Housing -->
+  <rect x="430" y="150" width="145" height="160" fill="#181d26" stroke="#34d399" stroke-width="2.5" rx="4"/>
+  <text x="502" y="198" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">BEARING STAGE</text>
+  <text x="502" y="224" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Spalls: 0</text>
+  <text x="502" y="246" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Clear: 0.057mm</text>
+  <text x="502" y="272" fill="#ef4444" font-family="monospace" font-size="12" text-anchor="middle">Vib: 8.74 mm/s</text>
+
+  <!-- Driven / Gearbox Stage -->
+  <line x1="575" y1="212" x2="640" y2="212" stroke="#94a3b8" stroke-width="10"/>
+  <rect x="640" y="150" width="170" height="160" fill="#181d26" stroke="#34d399" stroke-width="2.5" rx="4"/>
+  <text x="725" y="194" fill="#e2e8f0" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">ROTOR / GEAR</text>
+  <text x="725" y="220" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Wear: 3.6%</text>
+  <text x="725" y="242" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Temp: 56.2 C</text>
+  <text x="725" y="264" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Press: 8.39 bar</text>
+  <text x="725" y="286" fill="#34d399" font-family="monospace" font-size="12" text-anchor="middle">Crack: 0.0 mm</text>
+
+  <!-- Lubrication & Pressure Circuit -->
+  <path d="M 502 310 L 502 390 L 725 390 L 725 310" fill="none" stroke="#34d399" stroke-width="2.5"/>
+  <rect x="530" y="366" width="170" height="48" fill="#181d26" stroke="#34d399" stroke-width="2" rx="4"/>
+  <text x="615" y="388" fill="#e2e8f0" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">LUBE &amp; SEAL LOOP</text>
+  <text x="615" y="405" fill="#34d399" font-family="monospace" font-size="11" text-anchor="middle">nominal</text>
+
+  <!-- Sensor summary footer boxes -->
+  <rect x="75" y="366" width="380" height="106" fill="#181d26" stroke="#3e4a5c" rx="4"/>
+  <text x="95" y="392" fill="#f59e0b" font-family="monospace" font-size="13" font-weight="bold">SENSOR THRESHOLD SUMMARY</text>
+  <text x="95" y="416" fill="#34d399" font-family="monospace" font-size="12">Pressure : 8.39 bar (Spec 6.0-11.5)</text>
+  <text x="95" y="436" fill="#34d399" font-family="monospace" font-size="12">Temp     : 56.2 C (Max 72.0 C)</text>
+  <text x="95" y="456" fill="#ef4444" font-family="monospace" font-size="12">Vibration: 8.74 mm/s (Max 3.8 mm/s)</text>
+
+  <rect x="0" y="510" width="880" height="30" fill="#181d26"/>
+  <line x1="0" y1="510" x2="880" y2="510" stroke="#3e4a5c"/>
+  <text x="18" y="530" fill="#94a3b8" font-family="monospace" font-size="12">THE LAST OPERATOR // SYNTHETIC BENCHMARK VISUAL EVIDENCE</text>
+</svg>

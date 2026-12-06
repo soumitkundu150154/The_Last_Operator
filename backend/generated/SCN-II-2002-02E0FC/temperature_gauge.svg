@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#0f1218" stroke="#3e4a5c" stroke-width="2"/>
+  <rect x="0" y="0" width="800" height="46" fill="#181d26"/>
+  <line x1="0" y1="46" x2="800" y2="46" stroke="#3e4a5c"/>
+  <text x="18" y="29" fill="#f59e0b" font-family="monospace" font-size="17" font-weight="bold">THERMAL SENSOR &amp; TEMPERATURE GAUGE</text>
+  <text x="782" y="29" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="end">SCN-II-2002-02E0FC | Planetary Gearbox</text>
+
+  <rect x="90" y="88" width="330" height="360" fill="#181d26" stroke="#3e4a5c" rx="4"/>
+  <rect x="185" y="110" width="56" height="300" fill="#0f1218" stroke="#64748b" stroke-width="2" rx="6"/>
+  <rect x="189" y="178" width="48" height="232" fill="#ef4444" rx="4"/>
+  <circle cx="213" cy="420" r="26" fill="#ef4444" stroke="#64748b" stroke-width="2"/>
+
+  <line x1="161" y1="243" x2="267" y2="243" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="275" y="247" fill="#f59e0b" font-family="monospace" font-size="12">MAX 78.0 C</text>
+
+  <line x1="161" y1="320" x2="267" y2="320" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <text x="275" y="324" fill="#34d399" font-family="monospace" font-size="12">MIN 42.0 C</text>
+
+  <text x="169" y="182" fill="#ef4444" font-family="monospace" font-size="15" font-weight="bold" text-anchor="end">108.5 C</text>
+
+  <rect x="455" y="88" width="315" height="360" fill="#181d26" stroke="#3e4a5c" rx="4"/>
+  <text x="475" y="122" fill="#f59e0b" font-family="monospace" font-size="15" font-weight="bold">THERMAL TELEMETRY</text>
+  <text x="475" y="162" fill="#ef4444" font-family="monospace" font-size="16" font-weight="bold">EXCESSIVE TEMPERATURE</text>
+  <text x="475" y="210" fill="#e2e8f0" font-family="monospace" font-size="14">Measured Temp : 108.5 C</text>
+  <text x="475" y="242" fill="#34d399" font-family="monospace" font-size="14">Normal Range  : 42.0 - 78.0 C</text>
+  <text x="475" y="274" fill="#ef4444" font-family="monospace" font-size="14">Delta vs Max  : +30.5 C</text>
+  <text x="475" y="330" fill="#94a3b8" font-family="monospace" font-size="13">Sustained operation above</text>
+  <text x="475" y="352" fill="#94a3b8" font-family="monospace" font-size="13">78.0 C degrades lubrication.</text>
+
+  <rect x="0" y="490" width="800" height="30" fill="#181d26"/>
+  <line x1="0" y1="490" x2="800" y2="490" stroke="#3e4a5c"/>
+  <text x="18" y="510" fill="#94a3b8" font-family="monospace" font-size="12">THE LAST OPERATOR // SYNTHETIC BENCHMARK VISUAL EVIDENCE</text>
+</svg>

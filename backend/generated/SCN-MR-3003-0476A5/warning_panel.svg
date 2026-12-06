@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#0f1218" stroke="#3e4a5c" stroke-width="2"/>
+  <rect x="0" y="0" width="800" height="46" fill="#181d26"/>
+  <line x1="0" y1="46" x2="800" y2="46" stroke="#3e4a5c"/>
+  <text x="18" y="29" fill="#f59e0b" font-family="monospace" font-size="17" font-weight="bold">OPERATOR ANNUNCIATOR &amp; WARNING PANEL</text>
+  <text x="782" y="29" fill="#94a3b8" font-family="monospace" font-size="13" text-anchor="end">SCN-MR-3003-0476A5 | Rotary Screw Compressor</text>
+
+  <rect x="55" y="105" width="205" height="112" fill="#103b2e" stroke="#34d399" stroke-width="1.5" rx="4"/>
+  <circle cx="83" cy="137" r="10" fill="#34d399"/>
+  <text x="105" y="143" fill="#e2e8f0" font-family="monospace" font-size="15" font-weight="bold">PRESSURE</text>
+  <text x="75" y="183" fill="#34d399" font-family="monospace" font-size="17" font-weight="bold">NORMAL</text><rect x="290" y="105" width="205" height="112" fill="#103b2e" stroke="#34d399" stroke-width="1.5" rx="4"/>
+  <circle cx="318" cy="137" r="10" fill="#34d399"/>
+  <text x="340" y="143" fill="#e2e8f0" font-family="monospace" font-size="15" font-weight="bold">TEMP HIGH</text>
+  <text x="310" y="183" fill="#34d399" font-family="monospace" font-size="17" font-weight="bold">NORMAL</text><rect x="525" y="105" width="205" height="112" fill="#4a1418" stroke="#ef4444" stroke-width="3" rx="4"/>
+  <circle cx="553" cy="137" r="10" fill="#ef4444"/>
+  <text x="575" y="143" fill="#e2e8f0" font-family="monospace" font-size="15" font-weight="bold">VIBRATION</text>
+  <text x="545" y="183" fill="#ef4444" font-family="monospace" font-size="17" font-weight="bold">ALARM</text><rect x="55" y="250" width="205" height="112" fill="#103b2e" stroke="#34d399" stroke-width="1.5" rx="4"/>
+  <circle cx="83" cy="282" r="10" fill="#34d399"/>
+  <text x="105" y="288" fill="#e2e8f0" font-family="monospace" font-size="15" font-weight="bold">OIL LUBE</text>
+  <text x="75" y="328" fill="#34d399" font-family="monospace" font-size="17" font-weight="bold">NORMAL</text><rect x="290" y="250" width="205" height="112" fill="#452908" stroke="#f59e0b" stroke-width="3" rx="4"/>
+  <circle cx="318" cy="282" r="10" fill="#f59e0b"/>
+  <text x="340" y="288" fill="#e2e8f0" font-family="monospace" font-size="15" font-weight="bold">SYS FAULT</text>
+  <text x="310" y="328" fill="#f59e0b" font-family="monospace" font-size="17" font-weight="bold">ALERT</text>
+
+  <rect x="55" y="405" width="685" height="65" fill="#181d26" stroke="#3e4a5c" rx="4"/>
+  <text x="75" y="432" fill="#f59e0b" font-family="monospace" font-size="13" font-weight="bold">LIVE TELEMETRY STRIP</text>
+  <text x="75" y="454" fill="#e2e8f0" font-family="monospace" font-size="13">RPM: 3585 | P: 8.17 bar | T: 81.3 C | VIB: 9.12 mm/s | LUBE: nominal</text>
+
+  <rect x="0" y="490" width="800" height="30" fill="#181d26"/>
+  <line x1="0" y1="490" x2="800" y2="490" stroke="#3e4a5c"/>
+  <text x="18" y="510" fill="#94a3b8" font-family="monospace" font-size="12">THE LAST OPERATOR // SYNTHETIC BENCHMARK VISUAL EVIDENCE</text>
+</svg>
