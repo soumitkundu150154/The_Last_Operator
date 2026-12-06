@@ -100,11 +100,15 @@ class GeminiAdapter(ModelAdapter):
 
         client = genai.Client(api_key=self._api_key)
         t0 = time.perf_counter()
-        interaction = client.interactions.create(
-            model=model_name,
-            input=input_blocks,
-            store=False,
-        )
+        try:
+            interaction = client.interactions.create(
+                model=model_name,
+                input=input_blocks,
+                store=False,
+            )
+        except Exception as exc:
+            safe_msg = str(exc).replace(self._api_key, "***") if self._api_key else str(exc)
+            raise RuntimeError(f"Gemini inference error: {safe_msg}") from exc
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         raw_text = (getattr(interaction, "output_text", None) or "").strip()

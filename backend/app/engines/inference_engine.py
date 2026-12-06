@@ -113,7 +113,11 @@ def _load_scenario_image_payloads(scenario: ScenarioRecord) -> List[ImagePayload
     for ev in scenario.evidences:
         path = Path(ev.file_path)
         if not path.exists():
-            raise FileNotFoundError(f"Visual evidence file missing for {ev.id}: {ev.file_path}")
+            fallback = settings.generated_dir / scenario.id / Path(ev.relative_url.lstrip("/")).name
+            if fallback.exists():
+                path = fallback
+            else:
+                raise FileNotFoundError(f"Visual evidence file missing for {ev.id}: {ev.file_path}")
         if ev.file_format.lower() == "svg":
             png_bytes = svg_file_to_png_bytes(path)
             mime = "image/png"

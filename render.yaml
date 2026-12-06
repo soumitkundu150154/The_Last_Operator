@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: the-last-operator-api
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    disk:
+      name: the-last-operator-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: APP_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data
+      - key: DATABASE_URL
+        value: sqlite:////var/data/the_last_operator.db
+      - key: GENERATED_DIR
+        value: /var/data/generated
+      - key: DATASET_DIR
+        value: /var/data/dataset
+      - key: EXPORT_DIR
+        value: /var/data/exports
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_DEFAULT_MODEL
+        value: gemini-4-hydrogen

@@ -19,13 +19,21 @@ def _parse_hex(color: str, fallback: Tuple[int, int, int] = (226, 232, 240)) -> 
 
 
 def _get_font(size: int) -> ImageFont.ImageFont:
-    for path in ("C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/arial.ttf"):
+    for path in (
+        "C:/Windows/Fonts/consola.ttf",
+        "C:/Windows/Fonts/arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+    ):
         if Path(path).exists():
             try:
                 return ImageFont.truetype(path, size=max(10, size))
             except OSError:
                 pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=max(10, size))
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def _num(val: str | None, default: float = 0.0) -> float:

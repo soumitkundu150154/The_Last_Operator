@@ -80,8 +80,9 @@ def serialize_benchmark_json(db: Session, only_valid: bool = True) -> Dict[str, 
         "scenarios": items,
     }
 
-    # Persist snapshot to dataset/ directory as well
-    out_file = settings.dataset_dir / "the_last_operator_benchmark.json"
+    # Persist snapshot to export_dir (dataset/ locally or /var/data/exports on Render)
+    settings.export_dir.mkdir(parents=True, exist_ok=True)
+    out_file = settings.export_dir / "the_last_operator_benchmark.json"
     out_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return payload
 
@@ -150,7 +151,8 @@ def serialize_benchmark_csv(db: Session, only_valid: bool = True) -> str:
             )
 
     csv_text = buf.getvalue()
-    out_file = settings.dataset_dir / "the_last_operator_benchmark.csv"
+    settings.export_dir.mkdir(parents=True, exist_ok=True)
+    out_file = settings.export_dir / "the_last_operator_benchmark.csv"
     out_file.write_text(csv_text, encoding="utf-8")
     return csv_text
 

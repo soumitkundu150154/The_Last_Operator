@@ -569,3 +569,35 @@ def test_inference_orchestration_svg_rasterizer_and_exports(monkeypatch, tmp_pat
             assert ej["evaluations"][0]["submission_source"] == "model_inference"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_render_persistent_storage_cors_and_health_safety(monkeypatch, tmp_path):
+    """Verify DATA_DIR persistent mapping, ALLOWED_ORIGINS parsing, and secret-free health check."""
+    from app.config import Settings
+
+    mount_dir = tmp_path / "var_data"
+    monkeypatch.setenv("ALLOWED_ORIGINS", "https://the-last-operator.vercel.app, *, http://localhost:5173/")
+    s = Settings(
+        _env_file=None,
+        data_dir=mount_dir,
+        gemini_api_key="dummy-secret-should-never-leak",
+    )
+    assert s.database_url == f"sqlite:///{(mount_dir / 'the_last_operator.db').as_posix()}"
+    assert s.generated_dir == mount_dir / "generated"
+    assert s.dataset_dir == mount_dir / "dataset"
+    assert s.export_dir == mount_dir / "exports"
+    # Wildcard '*' stripped; trailing slash normalized
+    assert s.cors_origin_list == [
+        "https://the-last-operator.vercel.app",
+        "http://localhost:5173",
+    ]
+
+    # Ensure /api/v1/health never leaks secrets or internal paths
+    with TestClient(app) as client:
+        h = client.get("/api/v1/health")
+        assert h.status_code == 200
+        body_text = h.text
+        assert "dummy-secret-should-never-leak" not in body_text
+        assert "gemini_api_key" not in body_text
+        assert "C:" not in body_text and "D:" not in body_text and "/var/data" not in body_text
+

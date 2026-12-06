@@ -27,9 +27,19 @@ METAL_DARK = (68, 78, 94)
 
 def _get_font(size: int = 16, bold: bool = False) -> ImageFont.ImageFont:
     candidates = (
-        ["C:/Windows/Fonts/consolab.ttf", "C:/Windows/Fonts/arialbd.ttf"]
+        [
+            "C:/Windows/Fonts/consolab.ttf",
+            "C:/Windows/Fonts/arialbd.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+        ]
         if bold
-        else ["C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/arial.ttf"]
+        else [
+            "C:/Windows/Fonts/consola.ttf",
+            "C:/Windows/Fonts/arial.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+        ]
     )
     for path in candidates:
         if Path(path).exists():
@@ -37,7 +47,10 @@ def _get_font(size: int = 16, bold: bool = False) -> ImageFont.ImageFont:
                 return ImageFont.truetype(path, size=size)
             except OSError:
                 pass
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def generate_scenario_visuals(
